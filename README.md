@@ -1,171 +1,21 @@
+# Notes-app
 
-```markdown
-# 📝 Notes App - MERN Stack
+Notes-app stores public notes and notes protected by a four-digit PIN. It supports creating, editing, deleting, locking, and unlocking notes. The React client calls an Express API, MongoDB stores the note documents, CryptoJS encrypts private note titles and contents, and Upstash Redis provides a sliding-window request limit.
 
-A full-stack notes management application built as a learning project to master the MERN stack. This app demonstrates fundamental CRUD operations with a clean, modern UI.
+A private note is encrypted with its PIN before the ciphertext is stored. The API checks a salted scrypt verifier when a note is unlocked or deleted. Existing documents with a plaintext PIN verifier remain readable for compatibility; successfully unlocking one clears that verifier from the document.
 
-## 🎯 Project Overview
+## Layout and tools
 
-This is my first MERN stack project, created to solidify my understanding of full-stack web development. It implements a complete note-taking system with a RESTful API backend and a responsive React frontend.
+The Vite client has its screens in `frontend/src/pages`, shared note and navigation UI under `frontend/src/components`, and its API client in `frontend/src/lib`. It uses React, React Router, Axios, Framer Motion, Lucide React, and react-hot-toast.
 
-## ✨ Features
+The backend routes live in `backend/src/routes`, note operations in `backend/src/controllers`, and the Mongoose schema in `backend/src/models`. The backend uses Express, Mongoose, CryptoJS, Upstash Redis, and the Upstash rate-limit package.
 
-- **Create Notes**: Add new notes with title and content
-- **View Notes**: Browse all your notes in a clean, organized layout
-- **Edit Notes**: Update existing notes seamlessly
-- **Delete Notes**: Remove notes you no longer need
-- **Responsive Design**: Works perfectly on desktop and mobile devices
-- **Real-time Updates**: Instant feedback with toast notifications
-- **Rate Limiting**: Protected API endpoints with Upstash rate limiting
+## Run locally
 
-## 🛠️ Tech Stack
+Copy `backend/.env.example` to `backend/.env`. Set `MONGO_URI`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. The local MongoDB URI and port are suitable local defaults. Copy `frontend/.env.example` to `frontend/.env` if the API URL differs.
 
-### Frontend
-- **React 19** - UI library
-- **Vite** - Build tool and dev server
-- **React Router v7** - Client-side routing
-- **Tailwind CSS** - Utility-first CSS framework
-- **DaisyUI** - Tailwind component library
-- **Lucide React** - Beautiful icon library
-- **Axios** - HTTP client for API requests
-- **React Hot Toast** - Toast notifications
+From `Notes-app/backend`, run `npm install` and `npm run dev`. The API defaults to port 3000. From `Notes-app/frontend`, run `npm install` and `npm run dev`; Vite normally uses port 5173.
 
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web application framework
-- **MongoDB** - NoSQL database
-- **Mongoose** - MongoDB object modeling
-- **Upstash Redis** - Rate limiting and caching
-- **CORS** - Cross-origin resource sharing
-- **dotenv** - Environment variable management
+## Limits
 
-## 📡 API Endpoints
-
-```
-GET    /api/notes     - Get all notes
-GET    /api/notes/:id - Get a specific note by ID
-POST   /api/notes     - Create a new note
-PUT    /api/notes/:id - Update an existing note
-DELETE /api/notes/:id - Delete a note
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js (v14 or higher)
-- MongoDB (local or Atlas account)
-- npm or yarn
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/maynk-AI/basic-thinkboard.git
-cd basic-thinkboard
-```
-
-2. **Backend Setup**
-```bash
-cd backend
-npm install
-```
-
-Create a `.env` file in the backend directory:
-```env
-MONGO_URI=your_mongodb_connection_string
-PORT=5000
-UPSTASH_REDIS_REST_URL=your_upstash_redis_url
-UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
-```
-
-Start the backend server:
-```bash
-npm run dev
-```
-
-3. **Frontend Setup**
-```bash
-cd frontend
-npm install
-```
-
-Create a `.env` file in the frontend directory (if needed):
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Start the frontend development server:
-```bash
-npm run dev
-```
-
-4. **Access the application**
-Open your browser and navigate to `http://localhost:5173`
-
-## 📁 Project Structure
-
-```
-basic-thinkboard/
-├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   └── routes/
-│   ├── .env
-│   └── package.json
-│
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   ├── pages/
-    │   └── App.jsx
-    ├── .env
-    └── package.json
-```
-
-## 🎓 Learning Outcomes
-
-Through this project, I gained hands-on experience with:
-- Building RESTful APIs with Express.js
-- MongoDB database design and Mongoose ODM
-- React component architecture and state management
-- Client-side routing with React Router
-- Responsive UI design with Tailwind CSS
-- Making HTTP requests with Axios
-- Environment variable management
-- Git version control and GitHub workflows
-- Rate limiting and API security best practices
-
-## 🔜 Future Enhancements
-
-- [ ] User authentication and authorization
-- [ ] Note categories/tags
-- [ ] Search and filter functionality
-- [ ] Rich text editor
-- [ ] Dark mode toggle
-- [ ] Note sharing capabilities
-- [ ] Export notes to PDF/Markdown
-
-## 🤝 Contributing
-
-This is a learning project, but feedback and suggestions are always welcome! Feel free to open an issue or submit a pull request.
-
-## 📝 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 👤 Author
-
-**Mayank**
-- GitHub: [@maynk-AI](https://github.com/maynk-AI)
-
-## 🙏 Acknowledgments
-
-- Thanks to the MERN stack community for excellent documentation
-- Inspiration from various note-taking applications
-
----
-
-⭐ If you found this project helpful, please consider giving it a star!
-```
+There is no account system, so note records are public to anyone who can reach the API. A PIN protects a note’s stored title and content, but it is not user authentication. Note routes return HTTP 503 when the Upstash service cannot be reached. The current local environment could not reach the configured Upstash endpoint, so the Upstash URL and token need a connectivity check and may need renewal before those routes can be used.

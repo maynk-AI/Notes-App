@@ -1,50 +1,107 @@
-import { PenSquareIcon, Trash2Icon } from "lucide-react";
-import { Link } from "react-router";
+import { LockIcon, PenSquareIcon, Trash2Icon } from "lucide-react";
+import { Link } from "react-router-dom";
 import { formatDate } from "../lib/utils";
-import toast from "react-hot-toast"
-import api from "../lib/axios"
+import toast from "react-hot-toast";
+import api from "../lib/axios";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 
-const NoteCard = ({note,setNotes}) => {
+const NoteCard = ({ note, setNotes }) => {
+  const handleDelete = async (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
 
-  const handleDelete = async (e,id)=>{
-    e.preventDefault()
+    if (!window.confirm("Delete this note?")) return;
 
-    if(!window.confirm("Are you sure to delete this note?")) return;
-    
     try {
-      await api.delete(`/notes/${id}`)
-      setNotes((prev)=>prev.filter(note=>note._id!==id))
-      toast.success("Note deleted successfully")
-    } catch (error) {
-      console.log("Error in handleDelete",error)
-      toast.error("Failed to delete note")
+      await api.delete(`/notes/${id}`);
+      setNotes((prev) => prev.filter((n) => n._id !== id));
+      toast.success("Note deleted successfully");
+    } catch {
+      toast.error("Failed to delete note");
+
+
     }
-  }
-  
+  };
+
   return (
-    <Link 
-      to={`/note/${note._id}`}
-      className="card bg-base-100 hover:shadow-lg transition-all duration-200 
-      border-t-4 border-solid border-[#00FF9D]"
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -4, scale: 1.02 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="h-full"
     >
-      <div className="card-body">
-        <h3 className="card-title text-base-content">{note.title}</h3>
-        <p className="text-base-content/70 line-clamp-3">{note.content}</p>
-        <div className="card-actions justify-between items-center mt-4">
-          <span className="text-sm text-base-content/60">
-            {formatDate(new Date(note.createdAt))}
-          </span>
-          <div className="flex items-center gap-1">
-            <PenSquareIcon className="size-4" />
-            <button
-              className="btn btn-ghost btn-xs text-error">
-              <Trash2Icon className="size-4"
-              onClick={(e)=>handleDelete(e,note._id)} />
-            </button>
+      <Link
+        to={`/note/${note._id}`}
+
+        className="relative block h-full rounded-[28px] overflow-hidden bg-white shadow-[0_8px_20px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_25px_rgba(0,0,0,0.12)] transition-all duration-300 group outline-none flex flex-col border border-black/5"
+      >
+        { }
+        { }
+        <div className="bg-[#FFD800] px-5 pt-5 pb-4 flex items-start justify-between gap-4 relative z-10">
+          <h3 className="font-bold text-[1.1rem] text-black leading-tight line-clamp-1 tracking-tight">
+            {note.isPrivate ? "Encrypted Note" : note.title}
+          </h3>
+
+          {note.isPrivate && (
+            <div className="flex-shrink-0 text-black/70">
+              <LockIcon className="size-[18px]" />
+            </div>
+          )}
+        </div>
+
+        { }
+        <div
+          className="flex-1 flex flex-col relative px-5 pt-4 pb-5"
+          style={{
+
+
+
+            backgroundImage: `
+              radial-gradient(circle, #CBD5E1 1.5px, transparent 1.5px),
+              repeating-linear-gradient(transparent, transparent 27px, #F1F5F9 27px, #F1F5F9 28px)
+            `,
+            backgroundSize: '12px 10px, 100% 100%',
+            backgroundPosition: 'top center, top center',
+            backgroundRepeat: 'repeat-x, no-repeat'
+          }}
+        >
+          { }
+          <p
+            className={`relative z-10 text-[15px] leading-[28px] line-clamp-3 mb-6 flex-grow ${
+              note.isPrivate ? 'text-slate-400 italic' : 'text-slate-600'
+            }`}
+          >
+            {note.isPrivate ? "Content is safely hidden behind encryption." : note.content}
+          </p>
+
+          { }
+          <div className="relative z-10 flex items-center justify-between pt-2 mt-auto">
+            { }
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-white px-1">
+              {formatDate(new Date(note.createdAt))}
+            </span>
+
+            { }
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white rounded-full">
+              <div className="p-2 rounded-full text-slate-400 hover:text-black hover:bg-slate-100 transition-colors">
+                <PenSquareIcon className="size-[18px]" />
+              </div>
+
+              <button
+                className="p-2 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors focus:outline-none"
+                onClick={(e) => handleDelete(e, note._id)}
+                aria-label="Delete note"
+              >
+                <Trash2Icon className="size-[18px]" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 };
+
 export default NoteCard;

@@ -1,21 +1,23 @@
-import ratelimit from "../config/upstash.js"
+import ratelimit from "../config/upstash.js";
 
+const rateLimiter = async (req, res) => {
+  try {
+    const ip = req.ip || req.socket.remoteAddress || "anonymous";
 
-const rateLimiter = async (req,res,next)=>{
-    try {
+    const { success } = await ratelimit.limit(ip);
 
-    const {success}=await ratelimit.limit("my-limit-key")
-
-    if(!success){
-        return res.status(429).json({message:"Too many requests , Please try again later"})
+    if (!success) {
+      return res.status(429).json({
+        message: "Too many requests. Please try again later.",
+      });
     }
 
-    next()
+    next();
+  } catch {
+    return res.status(503).json({
+      message: "Rate limit service unavailable. Check Upstash credentials and connectivity.",
+    });
+  }
+};
 
-    } catch (error) {
-        console.log("Rate limit error",error)
-        next(error)
-    }
-}
-
-export default rateLimiter
+export default rateLimiter;
